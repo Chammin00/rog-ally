@@ -1,0 +1,6 @@
+@echo off
+title Phase 6 - Netplay & Sunshine Setup
+echo Copying setup script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp006-Setup-NetplayAndSunshine.ps1" "%TEMP%\06-Setup-NetplayAndSunshine.ps1" >nul
+echo Requesting Administrator privileges for Firewall + Sunshine setup...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\06-Setup-NetplayAndSunshine.ps1\"'"

@@ -16,6 +16,10 @@ param(
     [switch]$Test,
     [switch]$SaveSshConfig,
     [switch]$DeployAndRunCustomize,
+    [switch]$DeployAndRunHardwareTuning,
+    [ValidateSet('Default', 'BatterySaver', 'DockedMax')]
+    [string]$HardwarePreset = 'Default',
+    [switch]$DeployAndRunXboxDebloatAndSonic,
     [string]$Command
 )
 
@@ -134,6 +138,44 @@ if ($DeployAndRunCustomize) {
         & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localScript "${target}:C:/Tools/02-Customize-RogAlly.ps1"
         Write-Host "[*] Running 02-Customize-RogAlly.ps1 on $target ..." -ForegroundColor Cyan
         & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\02-Customize-RogAlly.ps1'
+        exit $LASTEXITCODE
+    }
+}
+
+if ($DeployAndRunHardwareTuning) {
+    $localScript = Join-Path $ScriptDir '07-Tune-AllyHardwareAndPower.ps1'
+    $localConfig = Join-Path $ScriptDir 'ally-hardware-config.json'
+    if (-not (Test-Path $localScript)) { throw "Could not find $localScript" }
+    if (-not (Test-Path $localConfig)) { throw "Could not find $localConfig" }
+    if ($PSCmdlet.ShouldProcess($target, "Copy and execute 07-Tune-AllyHardwareAndPower.ps1 (Preset: $HardwarePreset)")) {
+        Write-Host "[*] Ensuring C:\Tools exists on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null'
+        Write-Host "[*] Uploading Phase 7 hardware tuning script & config to $target ..." -ForegroundColor Cyan
+        & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localScript "${target}:C:/Tools/07-Tune-AllyHardwareAndPower.ps1"
+        & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localConfig "${target}:C:/Tools/ally-hardware-config.json"
+        Write-Host "[*] Running 07-Tune-AllyHardwareAndPower.ps1 (-Preset $HardwarePreset) on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\07-Tune-AllyHardwareAndPower.ps1 -ConfigPath C:\Tools\ally-hardware-config.json -Preset $HardwarePreset"
+        exit $LASTEXITCODE
+    }
+}
+
+if ($DeployAndRunXboxDebloatAndSonic) {
+    $localScript = Join-Path $ScriptDir '08-Debloat-KeepXboxAndSonicTheme.ps1'
+    $localGif = Join-Path $ScriptDir 'assets\sonic2-sonic-tails.gif'
+    $localHtml = Join-Path $ScriptDir 'assets\sonic2-wallpaper.html'
+    if (-not (Test-Path $localScript)) { throw "Could not find $localScript" }
+    if (-not (Test-Path $localGif))    { throw "Could not find $localGif" }
+    if ($PSCmdlet.ShouldProcess($target, 'Copy and execute 08-Debloat-KeepXboxAndSonicTheme.ps1')) {
+        Write-Host "[*] Preparing C:\Tools\assets on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools\assets -ItemType Directory -Force | Out-Null'
+        Write-Host "[*] Uploading Phase 8 script & Sonic 2 assets to $target ..." -ForegroundColor Cyan
+        & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localScript "${target}:C:/Tools/08-Debloat-KeepXboxAndSonicTheme.ps1"
+        & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localGif "${target}:C:/Tools/assets/sonic2-sonic-tails.gif"
+        if (Test-Path $localHtml) {
+            & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localHtml "${target}:C:/Tools/assets/sonic2-wallpaper.html"
+        }
+        Write-Host "[*] Running 08-Debloat-KeepXboxAndSonicTheme.ps1 on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\08-Debloat-KeepXboxAndSonicTheme.ps1'
         exit $LASTEXITCODE
     }
 }

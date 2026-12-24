@@ -8,6 +8,10 @@ Unified setup for **`champc` (Windows PC)** ↔ **ASUS ROG Ally (`Chamasus`, Win
 - `03-Setup-HostPC.ps1` — Phase 3 setup for `champc` (installs matching Syncthing, Ludusavi, PowerToys, LocalSend + `C:\Sync` folder tree).
 - `Sync-AntigravityConfig.ps1` — Selectively exports/imports portable `~/.gemini/config/skills` and `rules` into `C:\Sync\Antigravity-Config` (excluding credentials/caches).
 - `Invoke-AllyRemote.ps1` — Remote SSH controller from `champc` to the ROG Ally over direct local Wi-Fi/LAN (auto-discovers `Chamasus.local` / `Chamasus`, or accepts `-AllyHost <LAN_IP>`).
+- `RUN-PHASE5-ON-ALLY.bat` / `05-Apply-HandheldPresets.ps1` — Phase 5 handheld presets (Tailscale + LAN SSH rule, G-Helper 80% cap, lean PowerToys, Ludusavi sync path, Playnite Fullscreen shortcut).
+- `RUN-NETPLAY-SUNSHINE-SETUP.bat` / `06-Setup-NetplayAndSunshine.ps1` — Phase 6 4-player emulator netplay (Dolphin + RMG N64) and Sunshine/Moonlight game streaming firewall & host setup.
+- `RUN-HARDWARE-TUNING-ON-ALLY.bat` / `07-Tune-AllyHardwareAndPower.ps1` / `ally-hardware-config.json` — Phase 7 customizable hardware & power tuning (G-Helper Silent/Balanced/Turbo TDP & SD-safe fan curves, 80% battery cap, RGB/Aura rules, CPU Boost control, 900p/120Hz VRR/HAGS display switching, and 6GB UMA VRAM audit).
+- `RUN-DEBLOAT-AND-SONIC-THEME.bat` / `08-Debloat-KeepXboxAndSonicTheme.ps1` / `assets/sonic2-sonic-tails.gif` — Phase 8 deep Windows 11 handheld debloat (removes unnecessary built-in Windows apps & OneDrive while strictly protecting the Xbox App, Gaming Services, Microsoft Store, and hardware drivers) + Sonic 2 Sonic & Tails animated live wallpaper (via Lively Wallpaper, auto-pausing in fullscreen games) & native Windows `.scr` screensaver.
 
 ---
 
@@ -50,8 +54,28 @@ Open `http://127.0.0.1:8384` on `champc` and on the ROG Ally, plus **Syncthing-F
 - **`champc` ↔ ROG Ally**: Open **PowerToys** -> **Mouse Without Borders** -> connect both devices with the security key for seamless cursor, keyboard, clipboard, and drag-and-drop over local Wi-Fi.
 - **Z Fold 6**: Install **LocalSend** (Play Store) for instant cross-device file/text drops over local Wi-Fi.
 
-### 5. Recommended G-Helper Settings (ROG Ally)
-Open `C:\Tools\G-Helper\GHelper.exe`:
-- **Battery Charge Limit**: `80%` (protects battery while docked/plugged in)
-- **Power Modes**: Silent `10W` / Balanced `15W` / Turbo `25W` (30W plugged in)
-- **Extra / Lighting**: Turn off RGB while sleeping (`Awake` only) and set your preferred thumbstick ring color.
+### 5. Hardware & Power Tuning (Phase 7 — Automated via G-Helper + JSON Config)
+Edit `ally-hardware-config.json` to customize your TDP wattages, 8-point SD-card-safe fan curves, battery charge limit, RGB color, and display mode, then apply it:
+
+- **Directly on the ROG Ally**: Double-click **`RUN-HARDWARE-TUNING-ON-ALLY.bat`** (or pass a preset: `RUN-HARDWARE-TUNING-ON-ALLY.bat BatterySaver` / `DockedMax`).
+- **Remotely from `champc` over LAN SSH**:
+```powershell
+.\Invoke-AllyRemote.ps1 -DeployAndRunHardwareTuning
+# Or pick a preset:
+.\Invoke-AllyRemote.ps1 -DeployAndRunHardwareTuning -HardwarePreset DockedMax
+```
+
+**Built-in Presets (`ally-hardware-config.json`):**
+- **`Default` (Handheld Daily)**: Silent `10W` / Balanced `15W` / Turbo `25W` (SPL), CPU Boost off on battery, `80%` charge cap, `1600x900 @ 120Hz` + VRR/HAGS, RGB awake only.
+- **`BatterySaver`**: `8W` / `12W` / `18W`, `60Hz`, RGB off.
+- **`DockedMax`**: `15W` / `20W` / `30W` (with Turbo CPU Boost `Efficient Enabled`), `1920x1080 @ 120Hz`.
+- **VRAM Audit**: Automatically checks current UMA Frame Buffer size and prints BIOS steps if it differs from the `6GB` Z1 Extreme sweet spot.
+
+### 6. Xbox-Only Windows Debloat + Sonic 2 Background & Screensaver (Phase 8)
+Removes unnecessary built-in Windows 11 apps (Outlook, Teams, Clipchamp, OneDrive, Copilot, Widgets, Bing apps, Mail/Calendar, Solitaire, Camera, Paint, Photos, etc.) while **keeping the Xbox App, Xbox Game Bar, Gaming Services, Microsoft Store, and AMD/ASUS drivers intact**, and installs the **Sonic 2 Sonic & Tails running** animated background + native Windows screensaver (`Sonic2Screensaver.scr`):
+
+- **Directly on the ROG Ally**: Double-click **`RUN-DEBLOAT-AND-SONIC-THEME.bat`**.
+- **Remotely from `champc` over LAN SSH**:
+```powershell
+.\Invoke-AllyRemote.ps1 -DeployAndRunXboxDebloatAndSonic
+```

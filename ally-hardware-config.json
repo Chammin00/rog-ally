@@ -1,0 +1,120 @@
+{
+  "device": "ASUS ROG Ally (Z1 / Z1 Extreme)",
+  "notes": "Edit these values and re-run 07-Tune-AllyHardwareAndPower.ps1 (or RUN-HARDWARE-TUNING-ON-ALLY.bat) to apply.",
+  "battery": {
+    "chargeLimitPercent": 80
+  },
+  "rgb": {
+    "awake": 1,
+    "sleep": 0,
+    "boot": 0,
+    "mode": 0,
+    "brightness": 1,
+    "colorHex": "#00D4FF"
+  },
+  "display": {
+    "applyOnRun": true,
+    "width": 1600,
+    "height": 900,
+    "refreshRateHz": 120,
+    "fallbackWidth": 1920,
+    "fallbackHeight": 1080,
+    "enableVrr": true,
+    "enableHags": true,
+    "enableGameMode": true
+  },
+  "vram": {
+    "recommendedGb": 6
+  },
+  "ghelperProfiles": {
+    "silent": {
+      "modeIndex": 2,
+      "splWatts": 10,
+      "spptWatts": 12,
+      "fpptWatts": 15,
+      "cpuBoost": 0,
+      "autoApplyPower": true,
+      "autoApplyFan": true,
+      "cpuFanCurve": {
+        "tempsC":   [30, 40, 50, 60, 70, 80, 90, 100],
+        "speedsPct": [5,  8, 12, 20, 32, 48, 68,  85]
+      },
+      "gpuFanCurve": {
+        "tempsC":   [30, 40, 50, 60, 70, 80, 90, 100],
+        "speedsPct": [5,  8, 12, 20, 32, 48, 68,  85]
+      }
+    },
+    "balanced": {
+      "modeIndex": 0,
+      "splWatts": 15,
+      "spptWatts": 18,
+      "fpptWatts": 22,
+      "cpuBoost": 0,
+      "autoApplyPower": true,
+      "autoApplyFan": true,
+      "cpuFanCurve": {
+        "tempsC":   [30, 40, 50, 60, 70, 80, 90, 100],
+        "speedsPct": [10, 15, 22, 34, 52, 72, 88, 100]
+      },
+      "gpuFanCurve": {
+        "tempsC":   [30, 40, 50, 60, 70, 80, 90, 100],
+        "speedsPct": [10, 15, 22, 34, 52, 72, 88, 100]
+      }
+    },
+    "turbo": {
+      "modeIndex": 1,
+      "splWatts": 25,
+      "spptWatts": 30,
+      "fpptWatts": 35,
+      "cpuBoost": 0,
+      "autoApplyPower": true,
+      "autoApplyFan": true,
+      "cpuFanCurve": {
+        "tempsC":   [30, 40, 50, 60, 70, 80, 90, 100],
+        "speedsPct": [15, 22, 32, 48, 68, 84, 95, 100]
+      },
+      "gpuFanCurve": {
+        "tempsC":   [30, 40, 50, 60, 70, 80, 90, 100],
+        "speedsPct": [15, 22, 32, 48, 68, 84, 95, 100]
+      }
+    }
+  },
+  "presets": {
+    "Default": {
+      "description": "Balanced handheld daily driver: 10W/15W/25W TDP, 80% battery cap, 900p @ 120Hz VRR, SD-safe fan curves.",
+      "overrides": {}
+    },
+    "BatterySaver": {
+      "description": "Maximum unplugged endurance: 8W/12W/18W TDP, 60Hz refresh, RGB off.",
+      "overrides": {
+        "display": {
+          "refreshRateHz": 60
+        },
+        "rgb": {
+          "awake": 0,
+          "brightness": 0
+        },
+        "ghelperProfiles": {
+          "silent":   { "splWatts": 8,  "spptWatts": 10, "fpptWatts": 12 },
+          "balanced": { "splWatts": 12, "spptWatts": 15, "fpptWatts": 18 },
+          "turbo":    { "splWatts": 18, "spptWatts": 22, "fpptWatts": 25 }
+        }
+      }
+    },
+    "DockedMax": {
+      "description": "Plugged-in / docked performance: 15W/20W/30W TDP, 1080p @ 120Hz, aggressive cooling.",
+      "overrides": {
+        "display": {
+          "width": 1920,
+          "height": 1080,
+          "refreshRateHz": 120
+        },
+        "ghelperProfiles": {
+          "silent":   { "splWatts": 15, "spptWatts": 18, "fpptWatts": 22 },
+          "balanced": { "splWatts": 20, "spptWatts": 25, "fpptWatts": 30 },
+          "turbo":    { "splWatts": 30, "spptWatts": 38, "fpptWatts": 43, "cpuBoost": 4 }
+        }
+      }
+    }
+  }
+}
