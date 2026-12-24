@@ -1,0 +1,6 @@
+@echo off
+title ROG Ally - Phase 1 Direct Local LAN SSH Setup
+echo Staging 01-Bootstrap-RogAlly.ps1 to TEMP (safe for Google Drive / UAC)...
+copy /Y "%~dp001-Bootstrap-RogAlly.ps1" "%TEMP%\01-Bootstrap-RogAlly.ps1" >nul
+echo Elevating to Administrator and launching 01-Bootstrap-RogAlly.ps1...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\01-Bootstrap-RogAlly.ps1\"'"

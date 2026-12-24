@@ -1,0 +1,57 @@
+# ROG Ally Customization & Tri-Device Sync Suite
+
+Unified setup for **`champc` (Windows PC)** ↔ **ASUS ROG Ally (`Chamasus`, Windows 11)** ↔ **`chases-z-fold6` (Android)** over **Direct Local LAN** (no Tailscale required).
+
+## Files in This Toolkit
+- `RUN-ON-ALLY.bat` / `01-Bootstrap-RogAlly.ps1` — Phase 1 one-click bootstrapper for the ROG Ally (switches active Wi-Fi to `Private`, installs & enables Windows OpenSSH Server, scopes port 22 firewall access to `LocalSubnet` on Private networks, and authorizes `champc`'s SSH key). Pass `-IncludeTailscale` if you ever want away-from-home Tailscale access later.
+- `02-Customize-RogAlly.ps1` — Phase 2 full handheld customization (Windows 11 debloat, Hibernate power profile, G-Helper + ASUS bloat service disable, Playnite, Syncthing, Ludusavi, PowerToys, LocalSend, Google Drive, dark/clean UI).
+- `03-Setup-HostPC.ps1` — Phase 3 setup for `champc` (installs matching Syncthing, Ludusavi, PowerToys, LocalSend + `C:\Sync` folder tree).
+- `Sync-AntigravityConfig.ps1` — Selectively exports/imports portable `~/.gemini/config/skills` and `rules` into `C:\Sync\Antigravity-Config` (excluding credentials/caches).
+- `Invoke-AllyRemote.ps1` — Remote SSH controller from `champc` to the ROG Ally over direct local Wi-Fi/LAN (auto-discovers `Chamasus.local` / `Chamasus`, or accepts `-AllyHost <LAN_IP>`).
+
+---
+
+## Step-by-Step Rollout
+
+### 1. Run Phase 1 Once on the ROG Ally (`Chamasus`)
+1. On the ROG Ally, double-click **`RUN-ON-ALLY.bat`** (or run `01-Bootstrap-RogAlly.ps1` as Administrator) and accept the UAC prompt.
+2. It enables OpenSSH Server (`sshd`), locks port 22 to your Private local subnet, authorizes `champc`'s SSH key, and prints the Ally's local hostname (`Chamasus.local`) and LAN IPv4 address.
+
+### 2. Connect & Remote-Run Phase 2 from `champc` over Local Wi-Fi
+Once Phase 1 finishes, run directly from `champc` (both devices on the same Wi-Fi/LAN):
+
+```powershell
+.\Invoke-AllyRemote.ps1 -SaveSshConfig -Test
+```
+
+After `-SaveSshConfig`, you can connect anytime with:
+```powershell
+ssh rog-ally
+```
+
+Or deploy and run Phase 2 customization remotely from `champc`:
+```powershell
+.\Invoke-AllyRemote.ps1 -DeployAndRunCustomize
+```
+
+*(If mDNS/hostname lookup ever fails on a router, pass `-AllyHost <ALLY_LAN_IP>` explicitly, e.g. `-AllyHost 192.168.1.195`.)*
+
+### 3. Pair Syncthing Across All 3 Devices
+Open `http://127.0.0.1:8384` on `champc` and on the ROG Ally, plus **Syncthing-Fork** (Play Store / F-Droid) on your **Z Fold 6**:
+- Add each device by its Syncthing Device ID (auto-discovers on local LAN).
+- Share these folders from `C:\Sync`:
+  - `GameSaves` (PC ↔ Ally, backed up automatically by **Ludusavi**)
+  - `Emulation` (`ROMs`, `Saves`, `BIOS` — PC ↔ Ally ↔ Z Fold 6)
+  - `Screenshots` (PC ↔ Ally ↔ Z Fold 6)
+  - `DropBox-TriDevice` (PC ↔ Ally ↔ Z Fold 6)
+  - `Antigravity-Config` (PC ↔ Ally — run `.\Sync-AntigravityConfig.ps1 -Mode Export` on PC and `-Mode Import` on Ally)
+
+### 4. Shared Mouse, Keyboard & Clipboard
+- **`champc` ↔ ROG Ally**: Open **PowerToys** -> **Mouse Without Borders** -> connect both devices with the security key for seamless cursor, keyboard, clipboard, and drag-and-drop over local Wi-Fi.
+- **Z Fold 6**: Install **LocalSend** (Play Store) for instant cross-device file/text drops over local Wi-Fi.
+
+### 5. Recommended G-Helper Settings (ROG Ally)
+Open `C:\Tools\G-Helper\GHelper.exe`:
+- **Battery Charge Limit**: `80%` (protects battery while docked/plugged in)
+- **Power Modes**: Silent `10W` / Balanced `15W` / Turbo `25W` (30W plugged in)
+- **Extra / Lighting**: Turn off RGB while sleeping (`Awake` only) and set your preferred thumbstick ring color.

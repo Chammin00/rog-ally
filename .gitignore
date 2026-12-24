@@ -1,0 +1,18 @@
+# Secrets & Machine-Local Config
+.env
+.env.*
+*.key
+*.pem
+*.token
+*secret*
+
+# Logs & Temporary
+*.log
+*.tmp
+
+# Editor & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
