@@ -1,0 +1,6 @@
+@echo off
+title ROG Ally - Phase 6 Touch UX & Unified Ally Hub
+echo Staging 06-Setup-AllyHubAndTouchUX.ps1 to TEMP...
+copy /Y "%~dp006-Setup-AllyHubAndTouchUX.ps1" "%TEMP%\06-Setup-AllyHubAndTouchUX.ps1" >nul
+echo Elevating to Administrator...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\06-Setup-AllyHubAndTouchUX.ps1\"'"
