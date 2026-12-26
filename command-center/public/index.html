@@ -1,0 +1,291 @@
+﻿<!DOCTYPE html>
+<html data-dash-theme="nocturne" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ROG Ally &amp; Host Command Center</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0A0C11">
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Chase Studio: Nocturne Atelier + Spatial Glass -->
+  <link rel="stylesheet" href="/nocturne-spatial-glass.css" />
+  <script src="/nocturne-spatial-glass.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>ROG Ally Command Center</h1>
+        <p class="subtitle" id="hostMeta">Connecting to champc...</p>
+      </div>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill" id="pillGamepad">Gamepad: Standby</span>
+      <span class="pill" id="pillTailscale">Tailscale: ...</span>
+      <span class="pill" id="pillSunshine">Sunshine: ...</span>
+      <a class="btn btn-accent focusable" href="/game" id="quickPlayBtn">Play 2P Co-Op</a>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Command Center sections">
+    <button class="tab active focusable" data-tab="command" role="tab" aria-selected="true">Command &amp; Telemetry</button>
+    <button class="tab focusable" data-tab="party" role="tab" aria-selected="false">4P Party Hub</button>
+    <button class="tab focusable" data-tab="duo" role="tab" aria-selected="false">Split-Session (Duo)</button>
+    <button class="tab focusable" data-tab="fivestar" role="tab" aria-selected="false">5-Star Ally</button>
+    <button class="tab focusable" data-tab="coop" role="tab" aria-selected="false">Acorn &amp; Chaos</button>
+    <span class="gamepad-hint">LB / RB Tabs &middot; D-Pad Move &middot; A Select</span>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: COMMAND & TELEMETRY -->
+    <section class="panel active" id="tab-command" role="tabpanel">
+      <div class="grid-telemetry">
+        <article class="card">
+          <div class="card-head">
+            <h2>Host GPU</h2>
+            <span class="badge" id="gpuTemp">--°C</span>
+          </div>
+          <p class="card-title" id="gpuName">Detecting NVIDIA GPU...</p>
+          <div class="meter-row">
+            <span>Utilization</span>
+            <strong id="gpuUtil">--%</strong>
+          </div>
+          <div class="bar"><div class="bar-fill cyan" id="gpuUtilBar" style="width:0%"></div></div>
+          <div class="meter-row">
+            <span>VRAM</span>
+            <strong id="gpuVram">-- / -- MB</strong>
+          </div>
+          <div class="bar"><div class="bar-fill emerald" id="gpuVramBar" style="width:0%"></div></div>
+          <p class="meta-line" id="gpuPower">Power Draw: -- W</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Host System</h2>
+            <span class="badge" id="hostUptime">Up --h</span>
+          </div>
+          <p class="card-title" id="cpuModel">CPU</p>
+          <div class="meter-row">
+            <span>Memory</span>
+            <strong id="ramStat">-- / -- GB</strong>
+          </div>
+          <div class="bar"><div class="bar-fill amber" id="ramBar" style="width:0%"></div></div>
+          <p class="meta-line" id="lanIpLine">LAN: --</p>
+          <p class="meta-line" id="tsIpLine">Tailscale: --</p>
+        </article>
+
+        <article class="card highlight-card">
+          <div class="card-head">
+            <h2>Away Remote Streaming</h2>
+            <span class="badge" id="awayBadge">CHECKING</span>
+          </div>
+          <p class="card-desc">Keeps <strong>champc</strong> awake on AC with screen off and lid-close safe so Moonlight + Tailscale can connect and unlock Windows from anywhere.</p>
+          <p class="meta-line">Active Plan: <strong id="activePlanName">--</strong></p>
+          <div class="btn-row">
+            <button class="btn btn-primary focusable" id="btnAwayToggle">Toggle Away Mode</button>
+            <button class="btn btn-ghost focusable" id="btnAwayLock">Enable &amp; Lock PC</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h2>ROG Ally Remote Presets (SSH)</h2>
+            <span class="badge">Phase 7</span>
+          </div>
+          <p class="card-desc">Push G-Helper TDP, fan curves, and display refresh rates directly to <strong>Chamasus</strong> over LAN SSH.</p>
+          <div class="preset-grid" id="presetGrid">
+            <div class="muted">Loading presets...</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Tailscale Devices &amp; Sync</h2>
+            <button class="btn btn-sm btn-ghost focusable" id="btnLudusavi">Backup Saves (Ludusavi)</button>
+          </div>
+          <div class="peer-list" id="peerList">
+            <div class="muted">Loading Tailscale peers...</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: 4P PARTY HUB -->
+    <section class="panel" id="tab-party" role="tabpanel">
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h2>Couch Co-Op &amp; Netplay Launchers</h2>
+            <span class="badge">4P Ready</span>
+          </div>
+          <div class="game-grid" id="featuredGames">
+            <div class="muted">Loading library...</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Family Join Card</h2>
+            <span class="badge">LAN + Tailscale</span>
+          </div>
+          <p class="card-desc">Open this Command Center or connect Moonlight / Netplay from ROG Ally, Z Fold 6, or Sony TV:</p>
+          <div class="join-box" id="joinBox">
+            <div class="muted">Loading connection info...</div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn btn-ghost focusable" id="btnCopyLan">Copy LAN URL</button>
+            <button class="btn btn-ghost focusable" id="btnCopyTs">Copy Tailscale URL</button>
+          </div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h2>Sunshine Smart Profiles &amp; Host Encoder (Phase 10)</h2>
+          <button class="btn btn-sm btn-ghost focusable" id="btnRefreshSunshine">Refresh</button>
+        </div>
+        <div class="grid-two">
+          <div>
+            <ul class="checklist" id="phase10Checklist">
+              <li><span>Loading Sunshine profiles &amp; Port 3090 firewall status...</span></li>
+            </ul>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-primary focusable" id="btnRunPhase10">Apply Smart Profiles + Port 3090</button>
+              <button class="btn btn-ghost focusable" id="btnRunPhase10Playnite">Apply + Install Playnite</button>
+            </div>
+          </div>
+          <div>
+            <div class="card-head" style="margin-bottom:8px;">
+              <h2 style="font-size:0.95rem;">Your Sunshine Moonlight Library</h2>
+              <span class="badge" id="sunshineCountBadge">0 Apps</span>
+            </div>
+            <div class="rom-list" id="sunshineAppsList" style="max-height:220px;overflow-y:auto;">
+              <div class="muted">Loading Sunshine apps.json...</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h2>Detected Emulation ROMs (C:\Sync\Emulation\ROMs)</h2>
+          <span class="badge" id="romCountBadge">0 ROMs</span>
+        </div>
+        <div class="rom-list" id="romList">
+          <div class="muted">Scanning ROM folders...</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 3: DUOSTREAM SPLIT-SESSION -->
+    <section class="panel" id="tab-duo" role="tabpanel">
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h2>Split-Session Readiness (Laptop + Ally)</h2>
+            <button class="btn btn-sm btn-ghost focusable" id="btnRefreshDuo">Refresh Check</button>
+          </div>
+          <p class="card-desc">Run your son's Moonlight game in an isolated background Windows session while keeping your laptop desktop, mouse, keyboard, and audio completely free.</p>
+          <ul class="checklist" id="duoChecklist">
+            <li>Loading DuoStream &amp; Virtual Display checks...</li>
+          </ul>
+          <div class="btn-row" style="margin-top:16px;">
+            <button class="btn btn-primary focusable" id="btnRunDuoSetup">Run Phase 9 Duo + VDD Setup</button>
+            <a class="btn btn-ghost focusable" href="https://github.com/DuoStream/Duo/releases/latest" target="_blank" rel="noopener">Open Duo Releases</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Quick Pairing Reference</h2>
+            <span class="badge">Port 38000</span>
+          </div>
+          <ol class="steps-list">
+            <li>Click <strong>Run Phase 9 Duo + VDD Setup</strong> to repair the errored virtual display, create local user <code>AllyStream</code>, and open LAN + Tailscale firewall ports.</li>
+            <li>Open <strong>DuoManager</strong>, click <strong>Add</strong>, assign user <code>AllyStream</code> on port <code>38000</code>, enable Virtual Display (1600&times;900 or 1080p), and click <strong>Start</strong>.</li>
+            <li>In Moonlight on the ROG Ally, add <code id="duoLanTarget">192.168.1.194:38000</code> (home) or <code id="duoTsTarget">100.82.93.43:38000</code> (away).</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: 5-STAR ALLY READINESS & SELF-HEALING -->
+    <section class="panel" id="tab-fivestar" role="tabpanel">
+      <div class="grid-two">
+        <article class="card highlight-card">
+          <div class="card-head">
+            <h2>ROG Ally 5-Star Health (Chamasus)</h2>
+            <span class="badge" id="allyStarBadge">Click Audit</span>
+          </div>
+          <p class="card-desc">Audits AMD Driver Update Lock, case-safe wake timers, Auto AC/Battery switcher, 80% battery cap, post-game Ludusavi save hook, and disaster-recovery snapshots over LAN SSH.</p>
+          <ul class="checklist" id="allyFiveStarList">
+            <li><span>Ready to audit ROG Ally over LAN SSH</span><span class="muted">--</span></li>
+          </ul>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn btn-primary focusable" id="btnAuditAllyFiveStar">Audit ROG Ally (SSH)</button>
+            <button class="btn btn-ghost focusable" id="btnApplyAllyFiveStar">Apply 5-Star Polish to Ally</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Host PC 5-Star Readiness (champc)</h2>
+            <span class="badge" id="hostStarBadge">-- / 5.0 ★</span>
+          </div>
+          <p class="card-desc">Verifies Host GPU driver lock, Sunshine NVENC Game Mode tweak, Port 3090 firewall, Virtual Display health, and C:\Sync disaster-recovery config snapshots.</p>
+          <ul class="checklist" id="hostFiveStarList">
+            <li><span>Loading Host 5-Star checks...</span><span class="muted">--</span></li>
+          </ul>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn btn-primary focusable" id="btnSnapshotHostConfigs">Snapshot Host Configs</button>
+            <button class="btn btn-ghost focusable" id="btnPolishHost">Apply Host Driver Lock</button>
+            <button class="btn btn-sm btn-ghost focusable" id="btnRefreshFiveStar">Refresh</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: ACORN & CHAOS 2P CO-OP -->
+    <section class="panel" id="tab-coop" role="tabpanel">
+      <div class="grid-two">
+        <article class="card highlight-card">
+          <div class="card-head">
+            <h2>Acorn &amp; Chaos — 2P Controller Co-Op</h2>
+            <span class="badge">120 FPS</span>
+          </div>
+          <p class="card-desc">
+            A fast, chaotic 2-player couch co-op arcade shooter built for you &amp; your son!
+            <strong>Player 1 (Tactical Squirrel)</strong> fires golden acorns with recoil-boosted jumps, while
+            <strong>Player 2 (Turbo Fox)</strong> spin-dashes through agent drones, collects magnet rings, and revives P1.
+          </p>
+          <ul class="steps-list">
+            <li><strong>Controllers:</strong> Plug in or pair 1–2 Xbox/Ally gamepads (Left Stick move, RT/A shoot or spin-dash, LB/B boost).</li>
+            <li><strong>Keyboard fallback:</strong> P1 = <code>WASD</code> + <code>Space</code> / <code>Shift</code> &middot; P2 = <code>Arrow Keys</code> + <code>Enter</code> / <code>Right Shift</code>.</li>
+          </ul>
+          <div class="btn-row" style="margin-top:16px;">
+            <a class="btn btn-accent focusable" href="/game">Launch Fullscreen Co-Op</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Family High Scores</h2>
+            <span class="badge">Saved Locally</span>
+          </div>
+          <div class="score-list" id="scoreList">
+            <div class="muted">Loading scores...</div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
