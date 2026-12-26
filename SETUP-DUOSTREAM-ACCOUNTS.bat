@@ -1,0 +1,6 @@
+@echo off
+title Setup DuoStream Multi-Session Accounts (Chandler, Chance, Cham)
+echo Copying setup script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp0Setup-DuoStreamAccounts.ps1" "%TEMP%\Setup-DuoStreamAccounts.ps1" >nul
+echo Requesting Administrator privileges to create accounts and DuoStream firewall rules...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\Setup-DuoStreamAccounts.ps1\" -OpenDuoReleases'"

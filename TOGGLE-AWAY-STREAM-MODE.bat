@@ -1,0 +1,6 @@
+@echo off
+title Toggle Away Remote Streaming Mode (Host PC)
+echo Copying script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp0Set-HostRemoteStreamMode.ps1" "%TEMP%\Set-HostRemoteStreamMode.ps1" >nul
+echo Requesting Administrator privileges to toggle Away Remote Streaming Mode...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\Set-HostRemoteStreamMode.ps1\" -Mode Toggle'"
