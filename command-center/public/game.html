@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Acorn &amp; Chaos — 2P Co-Op</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(13, 19, 30, 0.9);
+      --border: #25344a;
+      --text: #eef4fc;
+      --muted: #93a7c4;
+      --p1: #f59e0b;
+      --p2: #00d4ff;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 12px;
+      z-index: 10;
+    }
+    .hud-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      pointer-events: auto;
+    }
+    .p1-tag { color: var(--p1); font-weight: 800; }
+    .p2-tag { color: var(--p2); font-weight: 800; }
+    .hp-bar {
+      width: 96px;
+      height: 10px;
+      border-radius: 999px;
+      background: #101724;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .hp-fill { height: 100%; transition: width 0.15s; }
+    .hp-fill.p1 { background: var(--p1); }
+    .hp-fill.p2 { background: var(--p2); }
+    .center-hud {
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .score-val { font-size: 1.25rem; color: #fde047; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 15, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      width: min(560px, 92vw);
+      background: #101724;
+      border: 1px solid #2b3e59;
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+      background: linear-gradient(90deg, var(--p1), var(--p2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .modal p { color: var(--muted); line-height: 1.5; margin: 0 0 16px; }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: left;
+      margin: 14px 0 20px;
+    }
+    .ctrl-card {
+      background: #172133;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--p1); color: #160e02; }
+    .btn-secondary { background: var(--p2); color: #04121b; }
+    .btn-ghost { background: #1a2436; border-color: var(--border); color: var(--text); }
+    input.name-input {
+      background: #090e17;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      width: 220px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-box">
+      <span class="p1-tag">P1 SQUIRREL</span>
+      <span class="hp-bar"><span class="hp-fill p1" id="p1Hp" style="width:100%"></span></span>
+      <span id="p1Weapon" style="color:#fde68a;font-size:0.8rem;">ACORN</span>
+    </div>
+
+    <div class="hud-box center-hud">
+      <div>
+        <div class="score-val" id="scoreHud">0</div>
+        <div style="font-size:0.75rem;color:#93a7c4;" id="waveHud">WAVE 1 · x1.0</div>
+      </div>
+      <a class="btn btn-ghost" href="/" style="padding:6px 12px;font-size:0.8rem;">Hub</a>
+    </div>
+
+    <div class="hud-box">
+      <span class="p2-tag">P2 TURBO FOX</span>
+      <span class="hp-bar"><span class="hp-fill p2" id="p2Hp" style="width:100%"></span></span>
+      <span id="p2State" style="color:#bae6fd;font-size:0.8rem;">READY</span>
+    </div>
+  </div>
+
+  <!-- START / PAUSE OVERLAY -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>ACORN &amp; CHAOS</h1>
+      <p>2-Player Couch Co-Op Arcade Heist &middot; 120 FPS Controller &amp; Keyboard Ready</p>
+      <div class="controls-grid">
+        <div class="ctrl-card" style="border-top:3px solid var(--p1)">
+          <div class="p1-tag">P1 — Tactical Squirrel</div>
+          <div><strong>Move:</strong> Pad 1 Stick / WASD</div>
+          <div><strong>Fire Acorn:</strong> RT / A / Space</div>
+          <div><strong>Shockwave Dash:</strong> LB / B / L-Shift</div>
+        </div>
+        <div class="ctrl-card" style="border-top:3px solid var(--p2)">
+          <div class="p2-tag">P2 — Turbo Fox</div>
+          <div><strong>Move:</strong> Pad 2 Stick / Arrows</div>
+          <div><strong>Spin-Dash:</strong> RT / A / Enter</div>
+          <div><strong>Magnet + Revive:</strong> LB / B / R-Shift</div>
+        </div>
+      </div>
+      <p id="padStatusText" style="font-size:0.85rem;color:#10b981;">Checking controllers...</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnStart2P">Start 2P Co-Op</button>
+        <button class="btn btn-secondary" id="btnStart1P">Start 1P Solo</button>
+        <a class="btn btn-ghost" href="/">Back to Command Center</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER OVERLAY -->
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="modal">
+      <h1>MISSION OVER!</h1>
+      <p id="finalStats">Score: 0 · Wave 1</p>
+      <div>
+        <input class="name-input" id="teamNameInput" type="text" value="Chase + Son" maxlength="28" aria-label="Team name">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnSaveAndRetry">Save Score &amp; Play Again</button>
+        <a class="btn btn-ghost" href="/">Leaderboard / Hub</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/game.js"></script>
+</body>
+</html>

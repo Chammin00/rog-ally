@@ -1,0 +1,167 @@
+================================================================================
+ROG ALLY (CHAMASUS) & HOST PC (CHAMPC) — COMPLETE CHANGE LOG
+Updated: 2026-12-26
+Workspace: g:\My Drive\Antigravity\Projects\Rog Ally
+================================================================================
+
+1. LIVE SYSTEM STATUS SNAPSHOT
+--------------------------------------------------------------------------------
+[ROG Ally — CHAMASUS (Chamasus.local)]  >>>  5.0 / 5.0 STARS (9/9 PASS)
+  [PASS] AMD Driver Update Lock       : ExcludeWUDriversInQualityUpdate = 1
+  [PASS] Instant-Resume Wake Timers   : RTCWAKE = 0, Power Button -> Hibernate,
+                                        15-min battery HibernateAfter
+  [PASS] Auto AC / Battery Switcher   : Scheduled Task "ROG-Ally-AutoPowerProfile"
+                                        (Kernel-Power Event 105: AC=DockedMax,
+                                         Battery=Default)
+  [PASS] G-Helper 80% Battery Cap     : Configured at 80%
+  [PASS] Post-Game Ludusavi Save Hook : C:\Tools\Sync-PlayniteSaveAfterExit.ps1
+  [PASS] Playnite Fullscreen Launcher : Installed
+  [PASS] OpenSSH Remote Control       : sshd Running (LAN TCP 22)
+  [PASS] Tri-Device Sync & Ludusavi   : C:\Sync + Ludusavi active
+  [PASS] Disaster Recovery Snapshot   : 5 files -> C:\Sync\Ally-Backup\CHAMASUS\latest
+  [NOTE] Detected UMA VRAM            : 4 GB (Optional BIOS tip: set to 6 GB)
+
+[Host PC — CHAMPC]
+  [LIVE] Command Center Dashboard     : http://localhost:3090 (Node.js server.mjs)
+  [PASS] Host Config Snapshot         : 4 files -> C:\Sync\Ally-Backup\CHAMPC\latest
+                                        (syncthing-config.xml, sunshine-apps.json,
+                                         sunshine.conf, ally-hardware-config-repo.json)
+  [PASS] Virtual Display Driver       : Healthy
+  [TODO] Host GPU Driver Update Lock  : Click "Apply Host Driver Lock" in 5-Star tab
+  [TODO] Phase 10 Host Setup (UAC)    : Click "Apply Smart Profiles + Port 3090" in
+                                        4P Party Hub tab (or run RUN-SUNSHINE-PROFILES-SETUP.bat)
+                                        to open TCP 3090, disable Host Game Mode for NVENC,
+                                        and add Sunshine smart profiles.
+
+================================================================================
+2. COMPLETE PHASE-BY-PHASE CHANGELOG (PHASES 1 - 11)
+--------------------------------------------------------------------------------
+Phase 1 — ROG Ally LAN Bootstrap
+  Files: 01-Bootstrap-RogAlly.ps1, RUN-ON-ALLY.bat
+  - Switches active Wi-Fi profile to Private
+  - Installs & enables Windows OpenSSH Server (sshd)
+  - Scopes TCP port 22 firewall rule to LocalSubnet on Private networks
+  - Authorizes champc SSH key (ed25519) for passwordless remote control
+
+Phase 2 — Handheld Windows 11 Customization
+  Files: 02-Customize-RogAlly.ps1, Invoke-AllyRemote.ps1
+  - Handheld Windows 11 debloat + Hibernate power profile
+  - Installs/configures G-Helper (disables ASUS bloat services), Playnite,
+    Syncthing, Ludusavi, PowerToys (Mouse Without Borders), LocalSend, Google Drive
+  - Remote SSH controller (Invoke-AllyRemote.ps1) with auto-discovery for Chamasus.local
+
+Phase 3 & 4 — Host PC Tri-Device Sync & Antigravity Config Sync
+  Files: 03-Setup-HostPC.ps1, 04-Finish-SyncthingAndImport.ps1, Sync-AntigravityConfig.ps1
+  - Sets up matching Syncthing, Ludusavi, PowerToys, LocalSend + C:\Sync tree
+    (GameSaves, Emulation, Screenshots, DropBox-TriDevice, Antigravity-Config)
+  - Selectively exports/imports portable Antigravity skills & rules
+
+Phase 5 — Handheld Presets
+  Files: 05-Apply-HandheldPresets.ps1, RUN-PHASE5-ON-ALLY.bat
+  - Tailscale + LAN SSH rule, G-Helper 80% battery cap, lean PowerToys,
+    Ludusavi sync path, Playnite Fullscreen shortcut
+
+Phase 6 — Ally Hub Touch UX, 4-Player Netplay & Sunshine Host Setup
+  Files: 06-Setup-AllyHubAndTouchUX.ps1, RUN-PHASE6-ON-ALLY.bat,
+         06-Setup-NetplayAndSunshine.ps1, RUN-NETPLAY-SUNSHINE-SETUP.bat
+  - Windows 11 handheld touch UX tweaks & Ally Hub shortcuts
+  - 4P emulator netplay firewall & setup (Dolphin port 2626, RMG N64 port 45000)
+  - Sunshine / Moonlight game streaming firewall & host configuration
+
+Phase 7 — Customizable Hardware, TDP, Fan Curves & Display Tuning
+  Files: 07-Tune-AllyHardwareAndPower.ps1, RUN-HARDWARE-TUNING-ON-ALLY.bat,
+         ally-hardware-config.json
+  - Presets: Default (10W/15W/25W, 900p@120Hz VRR/HAGS),
+             BatterySaver (8W/12W/18W, 60Hz, RGB off),
+             DockedMax (15W/20W/30W, 1080p@120Hz, Efficient Boost)
+  - 8-point SD-card-safe CPU/GPU fan curves, 80% battery cap, UMA VRAM audit
+
+Phase 8 — Xbox-Only Debloat & Sonic 2 Live Theme
+  Files: 08-Debloat-KeepXboxAndSonicTheme.ps1, RUN-DEBLOAT-AND-SONIC-THEME.bat,
+         assets/sonic2-sonic-tails.gif, assets/sonic2-wallpaper.html
+  - Removes built-in Windows 11 bloat while strictly protecting Xbox App,
+    Xbox Game Bar, Gaming Services, Microsoft Store, and hardware drivers
+  - Installs Sonic 2 animated live wallpaper (Lively Wallpaper, auto-pauses in
+    fullscreen games) and native Windows screensaver (Sonic2Screensaver.scr)
+
+Phase 9 — Away Remote Streaming Mode, DuoStream & Virtual Display
+  Files: Set-HostRemoteStreamMode.ps1, TOGGLE-AWAY-STREAM-MODE.bat,
+         Setup-DuoStreamAccounts.ps1, SETUP-DUOSTREAM-ACCOUNTS.bat,
+         09-Setup-DuoStreamAndVDD.ps1, RUN-DUOSTREAM-VDD-SETUP.bat
+  - One-click Away Mode (AC never sleep, lid-close safe, screen off 3 min)
+  - Virtual Display Driver repair + dedicated local accounts (AllyStream,
+    Chandler, Chance, Cham) with RDP access and scoped LAN/Tailscale ports
+    (38000, 38100, 38200)
+
+Phase 10 — Sunshine Smart Profiles, Host NVENC Tweak & Command Center
+  Files: 10-Configure-SunshineProfilesAndPlaynite.ps1, RUN-SUNSHINE-PROFILES-SETUP.bat,
+         START-COMMAND-CENTER.bat, command-center/*
+  - Zero-dependency Node.js Command Center (http://localhost:3090) with Touch +
+    Web Gamepad API navigation, live RTX 4080 telemetry, Away Mode toggle,
+    remote SSH preset switcher, 4P Party Hub, DuoStream readiness, and
+    Acorn & Chaos (120 FPS 2P co-op mini-game at /game)
+  - Sunshine apps.json backup + deduplication + smart entries + Host Game Mode OFF
+  - Scoped LAN + Tailscale firewall rule for TCP port 3090
+
+Phase 11 — 5-Star ROG Ally Polish, Self-Healing & Live Health Audit
+  Files: 11-FiveStar-AllyPolish.ps1, RUN-FIVESTAR-ALLY-ON-ALLY.bat
+  Modified: Invoke-AllyRemote.ps1, command-center/server.mjs,
+            command-center/public/index.html, command-center/public/app.js, README.md
+  - Locks Windows Update from overwriting AMD Z1 Extreme GPU drivers
+  - Case-safe instant resume (disables RTC wake timers, battery Hibernate rules)
+  - Auto AC <-> Battery preset switcher (Kernel-Power Event 105 Scheduled Task)
+  - Playnite post-game Ludusavi save-sync hook (C:\Tools\Sync-PlayniteSaveAfterExit.ps1)
+  - Disaster recovery config snapshots to C:\Sync\Ally-Backup\<HOST>\latest
+  - Added "5-Star Ally" tab & /api/fivestar/* endpoints in Command Center
+  - Added -DeployAndRunFiveStarPolish and -GetAllyFiveStarAuditJson to Invoke-AllyRemote.ps1
+
+Phase 12 — Active Memory Regulator (Standby & Idle Working-Set Trimming)
+  Files: 12-Regulate-AllyMemory.ps1, RUN-MEMORY-REGULATOR-ON-ALLY.bat
+  - Safe RAM regulation for Ally & Host without touching active games/Xbox/AMD drivers
+
+Phase 13 — Smart WoL Streamer, Per-Game Auto-TDP, Live Ally Card & DropBox (NEW)
+  Files: 13-Smart-StreamAndPerGame.ps1, RUN-PHASE13-ON-ALLY.bat,
+         ally-game-profiles.json, stream-host-config.json
+  Modified: ally-hardware-config.json, 07-Tune-AllyHardwareAndPower.ps1,
+            Invoke-AllyRemote.ps1, command-center/server.mjs,
+            command-center/public/index.html, command-center/public/app.js,
+            command-center/public/styles.css, README.md
+  - Added StreamingUltra preset (8W/10W/12W @ 900p/120Hz VRR, RGB off) for 3.5h+ Moonlight battery
+  - One-tap Smart WoL Moonlight Launcher (auto-wakes champc via MAC C4-3D-1A-3E-14-35,
+    checks LAN first, falls back to Tailscale 100.82.93.43, switches Ally to StreamingUltra)
+  - Desktop shortcuts on Ally: "Stream RTX 4080 (Smart WoL)" & "Stream Duo Split-Session"
+  - Per-Game Playnite Auto-TDP + Post-Game Save-Sync hook (C:\Tools\Invoke-PlayniteGameProfile.ps1)
+  - Live ROG Ally Telemetry Card in Command Center (/api/ally/telemetry — battery, AC,
+    active preset, SSD free GB, RAM, CPU, active game, Syncthing status)
+  - Tri-Device Quick-Drop uploader & downloader in Command Center (C:\Sync\DropBox-TriDevice)
+  - Automated Weekly Backup Scheduled Task (ROG-Ally-WeeklyBackup, Sundays 3:00 AM)
+
+================================================================================
+3. GIT COMMIT HISTORY
+--------------------------------------------------------------------------------
+2026-12-26 | ef487b7 | feat(ui): redesign dashboard with Nocturne Atelier default and Spatial Glass toggle
+2026-12-25 | 49e1b70 | feat(streaming): add Away Remote Streaming mode toggle and DuoStream multi-session setup
+2026-12-24 | 772ac82 | feat(phase6): add Ally Hub shortcut builder and Windows 11 handheld touch UX scripts
+2026-12-23 | ae6e7f3 | feat: add Phase 5-8 ROG Ally hardware tuning, Xbox-only debloat, and Sonic 2 theme
+2026-12-23 | 5779e3f | feat: initial ROG Ally customization and tri-device LAN sync suite
+
+================================================================================
+4. CURRENT UNCOMMITTED WORKSPACE FILES (NOT YET COMMITTED TO GIT)
+--------------------------------------------------------------------------------
+  M  Invoke-AllyRemote.ps1
+  M  README.md
+  ?? 09-Setup-DuoStreamAndVDD.ps1
+  ?? 10-Configure-SunshineProfilesAndPlaynite.ps1
+  ?? 11-FiveStar-AllyPolish.ps1
+  ?? CHANGES.txt
+  ?? RUN-DUOSTREAM-VDD-SETUP.bat
+  ?? RUN-FIVESTAR-ALLY-ON-ALLY.bat
+  ?? RUN-SUNSHINE-PROFILES-SETUP.bat
+  ?? START-COMMAND-CENTER.bat
+  ?? command-center/server.mjs
+  ?? command-center/public/app.js
+  ?? command-center/public/game.html
+  ?? command-center/public/game.js
+  ?? command-center/public/manifest.json
+  ?? command-center/public/styles.css
+================================================================================

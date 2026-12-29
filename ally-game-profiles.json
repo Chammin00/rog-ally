@@ -1,0 +1,28 @@
+﻿{
+  "notes": "Per-game automatic hardware preset mapping for Playnite on ROG Ally (Phase 13). Match patterns are case-insensitive regexes against Playnite's Game Name.",
+  "defaultExitPresetBattery": "Default",
+  "defaultExitPresetAc": "DockedMax",
+  "rules": [
+    {
+      "pattern": "Moonlight|Sunshine|DuoStream|Remote Play|Xbox Cloud",
+      "preset": "StreamingUltra",
+      "reason": "RTX 4080 / Cloud renders the game â€” 8-10W @ 120Hz VRR maximizes unplugged battery life."
+    },
+    {
+      "pattern": "Sonic|Hades|Celeste|Stardew|Hollow Knight|Cuphead|Vampire Survivors|Balatro|Dead Cells|Shovel Knight|RetroArch|GBA|SNES|Genesis",
+      "preset": "BatterySaver",
+      "reason": "Lightweight 2D / Indie / Retro titles run locked at 8-12W."
+    },
+    {
+      "pattern": "Dolphin|RMG|N64|GameCube|Wii|Mario|Zelda|Smash|Kart",
+      "preset": "Default",
+      "reason": "Emulation sweet spot: 15W Balanced @ 900p/120Hz."
+    },
+    {
+      "pattern": "Cyberpunk|Elden Ring|Starfield|Tekken 8|Ninja Gaiden|Gears|Helldivers|Spider-Man|Forza|Alan Wake|Black Myth|Monster Hunter",
+      "preset": "DockedMax",
+      "reason": "Heavy AAA local title â€” boost TDP and cooling."
+    }
+  ]
+}
+

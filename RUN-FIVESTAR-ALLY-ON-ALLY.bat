@@ -1,0 +1,6 @@
+@echo off
+title Phase 11 - 5-Star ROG Ally Polish, Driver Lock & Auto Power Switcher
+echo Copying Phase 11 script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp011-FiveStar-AllyPolish.ps1" "%TEMP%\11-FiveStar-AllyPolish.ps1" >nul
+echo Requesting Administrator privileges for Phase 11 5-Star Ally Polish...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\11-FiveStar-AllyPolish.ps1\"'"

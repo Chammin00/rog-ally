@@ -1,0 +1,6 @@
+@echo off
+title Phase 9 - DuoStream & Virtual Display Setup
+echo Copying setup script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp009-Setup-DuoStreamAndVDD.ps1" "%TEMP%\09-Setup-DuoStreamAndVDD.ps1" >nul
+echo Requesting Administrator privileges for DuoStream + Virtual Display setup...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\09-Setup-DuoStreamAndVDD.ps1\" -RepairVirtualDisplay'"

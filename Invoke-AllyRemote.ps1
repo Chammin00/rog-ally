@@ -17,9 +17,20 @@ param(
     [switch]$SaveSshConfig,
     [switch]$DeployAndRunCustomize,
     [switch]$DeployAndRunHardwareTuning,
-    [ValidateSet('Default', 'BatterySaver', 'DockedMax')]
+    [ValidateSet('Default', 'BatterySaver', 'DockedMax', 'StreamingUltra')]
     [string]$HardwarePreset = 'Default',
     [switch]$DeployAndRunXboxDebloatAndSonic,
+    [switch]$DeployAndRunFiveStarPolish,
+    [switch]$GetAllyFiveStarAuditJson,
+    [switch]$DeployAndRunMemoryRegulator,
+    [switch]$GetAllyMemoryAuditJson,
+    [switch]$TrimAllyMemoryNow,
+    [switch]$AggressiveMemoryTrim,
+    [switch]$DeployAndRunPhase13,
+    [switch]$GetAllyTelemetryJson,
+    [switch]$DeployAndRunPhase14,
+    [switch]$SkipEmulators,
+    [switch]$GetAllyPhase14AuditJson,
     [string]$Command
 )
 
@@ -178,6 +189,123 @@ if ($DeployAndRunXboxDebloatAndSonic) {
         & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\08-Debloat-KeepXboxAndSonicTheme.ps1'
         exit $LASTEXITCODE
     }
+}
+
+if ($DeployAndRunFiveStarPolish) {
+    $localPhase11 = Join-Path $ScriptDir '11-FiveStar-AllyPolish.ps1'
+    $localPhase7  = Join-Path $ScriptDir '07-Tune-AllyHardwareAndPower.ps1'
+    $localConfig  = Join-Path $ScriptDir 'ally-hardware-config.json'
+    if (-not (Test-Path $localPhase11)) { throw "Could not find $localPhase11" }
+    if ($PSCmdlet.ShouldProcess($target, 'Copy and execute 11-FiveStar-AllyPolish.ps1')) {
+        Write-Host "[*] Ensuring C:\Tools exists on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null'
+        Write-Host "[*] Uploading Phase 11 5-Star Polish suite to $target ..." -ForegroundColor Cyan
+        & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase11 "${target}:C:/Tools/11-FiveStar-AllyPolish.ps1"
+        if (Test-Path $localPhase7) {
+            & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase7 "${target}:C:/Tools/07-Tune-AllyHardwareAndPower.ps1"
+        }
+        if (Test-Path $localConfig) {
+            & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localConfig "${target}:C:/Tools/ally-hardware-config.json"
+        }
+        Write-Host "[*] Running 11-FiveStar-AllyPolish.ps1 on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\11-FiveStar-AllyPolish.ps1'
+        exit $LASTEXITCODE
+    }
+}
+
+if ($GetAllyFiveStarAuditJson) {
+    $localPhase11 = Join-Path $ScriptDir '11-FiveStar-AllyPolish.ps1'
+    if (-not (Test-Path $localPhase11)) { throw "Could not find $localPhase11" }
+    & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null' 2>$null
+    & scp.exe -q -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase11 "${target}:C:/Tools/11-FiveStar-AllyPolish.ps1"
+    & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\11-FiveStar-AllyPolish.ps1 -StatusOnly -Json'
+    exit $LASTEXITCODE
+}
+
+if ($DeployAndRunMemoryRegulator) {
+    $localPhase12 = Join-Path $ScriptDir '12-Regulate-AllyMemory.ps1'
+    if (-not (Test-Path $localPhase12)) { throw "Could not find $localPhase12" }
+    if ($PSCmdlet.ShouldProcess($target, 'Copy and execute 12-Regulate-AllyMemory.ps1')) {
+        Write-Host "[*] Ensuring C:\Tools exists on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null'
+        Write-Host "[*] Uploading Phase 12 Memory Regulator to $target ..." -ForegroundColor Cyan
+        & scp.exe -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase12 "${target}:C:/Tools/12-Regulate-AllyMemory.ps1"
+        Write-Host "[*] Installing Phase 12 Memory Regulator on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\12-Regulate-AllyMemory.ps1'
+        exit $LASTEXITCODE
+    }
+}
+
+if ($GetAllyMemoryAuditJson) {
+    $localPhase12 = Join-Path $ScriptDir '12-Regulate-AllyMemory.ps1'
+    if (-not (Test-Path $localPhase12)) { throw "Could not find $localPhase12" }
+    & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null' 2>$null
+    & scp.exe -q -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase12 "${target}:C:/Tools/12-Regulate-AllyMemory.ps1"
+    & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\12-Regulate-AllyMemory.ps1 -StatusOnly -Json'
+    exit $LASTEXITCODE
+}
+
+if ($TrimAllyMemoryNow) {
+    $localPhase12 = Join-Path $ScriptDir '12-Regulate-AllyMemory.ps1'
+    if (-not (Test-Path $localPhase12)) { throw "Could not find $localPhase12" }
+    & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null' 2>$null
+    & scp.exe -q -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase12 "${target}:C:/Tools/12-Regulate-AllyMemory.ps1"
+    $aggFlag = if ($AggressiveMemoryTrim) { ' -Aggressive' } else { '' }
+    & ssh.exe @sshBaseArgs $target "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\12-Regulate-AllyMemory.ps1 -TrimNow -Json$aggFlag"
+    exit $LASTEXITCODE
+}
+
+if ($DeployAndRunPhase13) {
+    $filesToUpload = @(
+        '13-Smart-StreamAndPerGame.ps1',
+        '07-Tune-AllyHardwareAndPower.ps1',
+        'ally-hardware-config.json',
+        'ally-game-profiles.json',
+        'stream-host-config.json'
+    )
+    if ($PSCmdlet.ShouldProcess($target, 'Copy and execute Phase 13 Smart Streamer, Per-Game TDP & Live Telemetry')) {
+        Write-Host "[*] Ensuring C:\Tools exists on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null'
+        foreach ($fname in $filesToUpload) {
+            $localPath = Join-Path $ScriptDir $fname
+            if (Test-Path -Path $localPath) {
+                Write-Host "[*] Uploading $fname to $target ..." -ForegroundColor Cyan
+                & scp.exe -q -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPath "${target}:C:/Tools/$fname"
+            }
+        }
+        Write-Host "[*] Running 13-Smart-StreamAndPerGame.ps1 on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\13-Smart-StreamAndPerGame.ps1'
+        exit $LASTEXITCODE
+    }
+}
+
+if ($GetAllyTelemetryJson) {
+    & ssh.exe @sshBaseArgs $target 'if (Test-Path C:\Tools\Get-AllyLiveTelemetry.ps1) { powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Get-AllyLiveTelemetry.ps1 } else { Write-Output ''{"online":true,"needsPhase13":true}'' }'
+    exit $LASTEXITCODE
+}
+
+if ($DeployAndRunPhase14) {
+    $localPhase14 = Join-Path $ScriptDir '14-Install-FiveStarFreeApps.ps1'
+    if (-not (Test-Path $localPhase14)) { throw "Could not find $localPhase14" }
+    if ($PSCmdlet.ShouldProcess($target, 'Copy and execute 14-Install-FiveStarFreeApps.ps1')) {
+        Write-Host "[*] Ensuring C:\Tools exists on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null'
+        Write-Host "[*] Uploading Phase 14 Free 5-Star Apps installer to $target ..." -ForegroundColor Cyan
+        & scp.exe -q -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase14 "${target}:C:/Tools/14-Install-FiveStarFreeApps.ps1"
+        $emuFlag = if ($SkipEmulators) { ' -SkipEmulators' } else { '' }
+        Write-Host "[*] Running 14-Install-FiveStarFreeApps.ps1$emuFlag on $target ..." -ForegroundColor Cyan
+        & ssh.exe @sshBaseArgs $target "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\14-Install-FiveStarFreeApps.ps1$emuFlag"
+        exit $LASTEXITCODE
+    }
+}
+
+if ($GetAllyPhase14AuditJson) {
+    $localPhase14 = Join-Path $ScriptDir '14-Install-FiveStarFreeApps.ps1'
+    if (-not (Test-Path $localPhase14)) { throw "Could not find $localPhase14" }
+    & ssh.exe @sshBaseArgs $target 'New-Item -Path C:\Tools -ItemType Directory -Force | Out-Null' 2>$null
+    & scp.exe -q -i $KeyPath -P "$Port" -o StrictHostKeyChecking=accept-new $localPhase14 "${target}:C:/Tools/14-Install-FiveStarFreeApps.ps1"
+    & ssh.exe @sshBaseArgs $target 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\14-Install-FiveStarFreeApps.ps1 -StatusOnly -Json'
+    exit $LASTEXITCODE
 }
 
 if ($Command) {

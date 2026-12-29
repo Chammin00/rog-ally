@@ -1,0 +1,8 @@
+{
+  "name": "ROG Ally & Host Command Center",
+  "short_name": "Ally Hub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090c12",
+  "theme_color": "#00d4ff"
+}

@@ -34,6 +34,7 @@
     <button class="tab focusable" data-tab="party" role="tab" aria-selected="false">4P Party Hub</button>
     <button class="tab focusable" data-tab="duo" role="tab" aria-selected="false">Split-Session (Duo)</button>
     <button class="tab focusable" data-tab="fivestar" role="tab" aria-selected="false">5-Star Ally</button>
+    <button class="tab focusable" data-tab="tools" role="tab" aria-selected="false">Tools &amp; OptiScaler</button>
     <button class="tab focusable" data-tab="coop" role="tab" aria-selected="false">Acorn &amp; Chaos</button>
     <span class="gamepad-hint">LB / RB Tabs &middot; D-Pad Move &middot; A Select</span>
   </nav>
@@ -88,15 +89,38 @@
             <button class="btn btn-ghost focusable" id="btnAwayLock">Enable &amp; Lock PC</button>
           </div>
         </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>ROG Ally Live (Chamasus)</h2>
+            <span class="badge" id="allyLiveBadge">Checking...</span>
+          </div>
+          <p class="card-title" id="allyActiveGame">Connecting over LAN SSH...</p>
+          <div class="meter-row">
+            <span>Battery</span>
+            <strong id="allyBatStat">--%</strong>
+          </div>
+          <div class="bar"><div class="bar-fill emerald" id="allyBatBar" style="width:0%"></div></div>
+          <div class="meter-row">
+            <span>SSD Free (C:)</span>
+            <strong id="allySsdStat">-- / -- GB</strong>
+          </div>
+          <div class="bar"><div class="bar-fill cyan" id="allySsdBar" style="width:0%"></div></div>
+          <p class="meta-line" id="allyMetaLine">Preset: -- &middot; RAM: --</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-sm btn-ghost focusable" id="btnRefreshAllyLive">Refresh</button>
+            <button class="btn btn-sm btn-primary focusable" id="btnDeployPhase13">Sync Smart Stream + Auto-TDP</button>
+          </div>
+        </article>
       </div>
 
       <div class="grid-two">
         <article class="card">
           <div class="card-head">
             <h2>ROG Ally Remote Presets (SSH)</h2>
-            <span class="badge">Phase 7</span>
+            <span class="badge">Phase 7 + 13</span>
           </div>
-          <p class="card-desc">Push G-Helper TDP, fan curves, and display refresh rates directly to <strong>Chamasus</strong> over LAN SSH.</p>
+          <p class="card-desc">Push G-Helper TDP, fan curves, and display refresh rates directly to <strong>Chamasus</strong> over LAN SSH (including <strong>StreamingUltra 8-10W @ 120Hz</strong>).</p>
           <div class="preset-grid" id="presetGrid">
             <div class="muted">Loading presets...</div>
           </div>
@@ -112,6 +136,25 @@
           </div>
         </article>
       </div>
+
+      <article class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h2>Tri-Device Quick-Drop (C:\Sync\DropBox-TriDevice)</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge" id="dropboxCountBadge">0 Files</span>
+            <button class="btn btn-sm btn-ghost focusable" id="btnRefreshDropbox">Refresh</button>
+          </div>
+        </div>
+        <p class="card-desc">Drop ROMs, game saves, screenshots, or tools from your <strong>Z Fold 6</strong>, <strong>ROG Ally</strong>, or <strong>champc</strong> — Syncthing syncs everything automatically across all 3 devices.</p>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="dropboxInput" multiple hidden>
+          <button class="btn btn-primary focusable" id="btnDropboxPick">Upload File to Tri-Device Sync</button>
+          <span class="muted">or drag &amp; drop files here (up to 50 MB each)</span>
+        </div>
+        <div class="rom-list" id="dropboxList" style="margin-top:12px;max-height:200px;overflow-y:auto;">
+          <div class="muted">Loading DropBox-TriDevice...</div>
+        </div>
+      </article>
     </section>
 
     <!-- TAB 2: 4P PARTY HUB -->
@@ -247,9 +290,99 @@
           </div>
         </article>
       </div>
+
+      <div class="grid-two" style="margin-top:16px;">
+        <article class="card highlight-card">
+          <div class="card-head">
+            <h2>ROG Ally Memory Regulator (Phase 12)</h2>
+            <span class="badge" id="allyMemBadge">Click Audit</span>
+          </div>
+          <p class="card-desc">Trims idle working sets &amp; Windows Standby cache on <strong>Chamasus</strong> (16 GB shared with 6 GB UMA VRAM) while protecting active games, Xbox, AMD, G-Helper, and Playnite.</p>
+          <div class="meter-row">
+            <span>Ally RAM Usage</span>
+            <strong id="allyRamStat">-- / -- GB</strong>
+          </div>
+          <div class="bar"><div class="bar-fill cyan" id="allyRamBar" style="width:0%"></div></div>
+          <p class="meta-line" id="allyStandbyLine">Standby Cache: -- MB</p>
+          <ul class="checklist" id="allyMemChecks" style="margin-top:10px;">
+            <li><span>Ready to audit ROG Ally memory over LAN SSH</span><span class="muted">--</span></li>
+          </ul>
+          <div class="rom-list" id="allyTopProcs" style="max-height:150px;overflow-y:auto;margin-top:10px;"></div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn btn-primary focusable" id="btnAuditAllyMem">Audit Ally RAM</button>
+            <button class="btn btn-ghost focusable" id="btnTrimAllyMem">Trim RAM Now</button>
+            <button class="btn btn-ghost focusable" id="btnDeepTrimAllyMem">Deep Trim</button>
+            <button class="btn btn-sm btn-ghost focusable" id="btnInstallAllyMem">Install Auto Regulator</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Host PC Memory Regulator (champc)</h2>
+            <span class="badge" id="hostMemBadge">Checking...</span>
+          </div>
+          <p class="card-desc">Live RAM pressure, Windows Standby cache, Memory Compression, and top memory consumers on <strong>champc</strong> with 1-click safe working-set reclaim.</p>
+          <div class="meter-row">
+            <span>Host RAM Usage</span>
+            <strong id="hostMemStat">-- / -- GB</strong>
+          </div>
+          <div class="bar"><div class="bar-fill amber" id="hostMemBar" style="width:0%"></div></div>
+          <p class="meta-line" id="hostStandbyLine">Standby Cache: -- MB</p>
+          <ul class="checklist" id="hostMemChecks" style="margin-top:10px;">
+            <li><span>Loading Host memory audit...</span><span class="muted">--</span></li>
+          </ul>
+          <div class="rom-list" id="hostTopProcs" style="max-height:150px;overflow-y:auto;margin-top:10px;"></div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn btn-primary focusable" id="btnTrimHostMem">Trim Host RAM</button>
+            <button class="btn btn-sm btn-ghost focusable" id="btnRefreshHostMem">Refresh</button>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <!-- TAB 5: ACORN & CHAOS 2P CO-OP -->
+    <!-- TAB 5: STAGED TOOLS, OPTISCALER & NETWORK TUNER -->
+    <section class="panel" id="tab-tools" role="tabpanel">
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h2>Staged Enhancement Tools Vault</h2>
+            <button class="btn btn-sm btn-ghost focusable" id="btnOpenToolsFolder">Open C:\Tools</button>
+          </div>
+          <p class="card-desc">Official latest GitHub releases downloaded and SHA-256 verified locally under <code>C:\Tools\RogAllyEnhancements</code>.</p>
+          <div class="peer-list" id="stagedToolsList">
+            <div class="muted">Loading staged tools...</div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn btn-primary focusable" id="btnInstallStartup">Install Persistent Auto-Start Task</button>
+            <span class="badge" id="startupBadge">Startup: Checking...</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>LAN vs. Tailscale Latency &amp; Bitrate Tuner</h2>
+            <button class="btn btn-sm btn-primary focusable" id="btnRunNetBench">Run Live Probe</button>
+          </div>
+          <p class="card-desc">Pings your home router &amp; Tailscale devices to calculate optimal RTX 4080 AV1/HEVC Moonlight settings.</p>
+          <div class="join-box" id="netBenchBox">
+            <div class="muted">Click <strong>Run Live Probe</strong> to measure LAN + Tailscale ping/jitter.</div>
+          </div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h2>OptiScaler Safe Manager (v0.9.5 &middot; Anti-Cheat Guard)</h2>
+          <button class="btn btn-sm btn-ghost focusable" id="btnRefreshOpti">Rescan Steam</button>
+        </div>
+        <p class="card-desc">Swap blurry TAA/DLSS/FSR2 for <strong>FSR 3.1 / XeSS + Frame Gen</strong> on single-player games. Online anti-cheat titles (Apex Legends, TEKKEN 8, EAC/BattlEye) are automatically <strong>BLOCKED</strong> to keep accounts safe.</p>
+        <div class="rom-list" id="optiGamesList">
+          <div class="muted">Scanning Steam libraries across C:\ and F:\...</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 6: ACORN & CHAOS 2P CO-OP -->
     <section class="panel" id="tab-coop" role="tabpanel">
       <div class="grid-two">
         <article class="card highlight-card">
@@ -268,6 +401,7 @@
           </ul>
           <div class="btn-row" style="margin-top:16px;">
             <a class="btn btn-accent focusable" href="/game">Launch Fullscreen Co-Op</a>
+            <a class="btn btn-ghost focusable" href="/controller">Open Wi-Fi Controller (/controller)</a>
           </div>
         </article>
 

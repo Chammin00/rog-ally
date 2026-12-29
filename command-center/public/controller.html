@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Acorn &amp; Chaos — Wireless Wi-Fi Controller</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #111827;
+      --border: #25344a;
+      --p1: #f59e0b;
+      --p2: #00d4ff;
+      --text: #edf4fc;
+      --muted: #8ea1bc;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #101b2d, var(--bg) 75%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 12, 18, 0.9);
+      gap: 10px;
+    }
+    .slot-group {
+      display: flex;
+      gap: 8px;
+    }
+    .slot-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .slot-btn.active-p1 { border-color: var(--p1); color: var(--p1); background: rgba(245, 158, 11, 0.16); }
+    .slot-btn.active-p2 { border-color: var(--p2); color: var(--p2); background: rgba(0, 212, 255, 0.16); }
+    .status { font-size: 0.8rem; color: #10b981; font-weight: 700; }
+    .pad-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 26px;
+      gap: 20px;
+    }
+    .stick-zone {
+      position: relative;
+      width: min(44vw, 220px);
+      height: min(44vw, 220px);
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.85);
+      border: 2px solid var(--border);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+    }
+    .stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 78px;
+      height: 78px;
+      margin-left: -39px;
+      margin-top: -39px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.45);
+      pointer-events: none;
+    }
+    .stick-knob.p1 {
+      background: radial-gradient(circle at 35% 35%, #fbbf24, #d97706);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+    }
+    .action-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+    }
+    .act-btn {
+      width: min(36vw, 154px);
+      height: min(36vw, 154px);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #071018;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .act-primary {
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+    }
+    .act-primary.p1 {
+      background: linear-gradient(145deg, #fcd34d, #f59e0b);
+    }
+    .act-special {
+      width: min(28vw, 116px);
+      height: min(28vw, 116px);
+      background: linear-gradient(145deg, #34d399, #059669);
+      font-size: 0.85rem;
+    }
+    .act-btn.pressed {
+      transform: scale(0.93);
+      filter: brightness(1.18);
+    }
+    .hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 12px 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="slot-group">
+      <button class="slot-btn" id="btnP1">P1 Squirrel</button>
+      <button class="slot-btn active-p2" id="btnP2">P2 Turbo Fox</button>
+    </div>
+    <span class="status" id="connStatus">Wi-Fi Link Ready</span>
+    <a href="/" style="color:#93a7c4;font-size:0.82rem;text-decoration:none;font-weight:700;">Hub</a>
+  </header>
+
+  <main class="pad-area">
+    <div class="stick-zone" id="stickZone">
+      <div class="stick-knob" id="stickKnob"></div>
+    </div>
+
+    <div class="action-zone">
+      <button class="act-btn act-special" id="btnSpecial">MAGNET<br>+ REVIVE</button>
+      <button class="act-btn act-primary" id="btnPrimary">SPIN<br>DASH</button>
+    </div>
+  </main>
+
+  <footer class="hint" id="padHint">Hold landscape on Z Fold 6 or use ROG Ally controller — syncs live to /game on champc!</footer>
+
+  <script>
+    const ctrl = {
+      slot: 1, // Default P2 Turbo Fox so son can drop right into P2 on Z Fold 6 / Ally
+      mx: 0,
+      my: 0,
+      primary: false,
+      special: false,
+      touchId: null,
+    };
+
+    const btnP1 = document.getElementById('btnP1');
+    const btnP2 = document.getElementById('btnP2');
+    const knob = document.getElementById('stickKnob');
+    const zone = document.getElementById('stickZone');
+    const btnPrimary = document.getElementById('btnPrimary');
+    const btnSpecial = document.getElementById('btnSpecial');
+    const statusEl = document.getElementById('connStatus');
+
+    function setSlot(slot) {
+      ctrl.slot = slot;
+      btnP1.className = 'slot-btn' + (slot === 0 ? ' active-p1' : '');
+      btnP2.className = 'slot-btn' + (slot === 1 ? ' active-p2' : '');
+      knob.className = 'stick-knob' + (slot === 0 ? ' p1' : '');
+      btnPrimary.className = 'act-btn act-primary' + (slot === 0 ? ' p1' : '');
+      btnPrimary.innerHTML = slot === 0 ? 'ACORN<br>BLASTER' : 'SPIN<br>DASH';
+      btnSpecial.innerHTML = slot === 0 ? 'SHOCK<br>DASH' : 'MAGNET<br>+ REVIVE';
+    }
+
+    btnP1.addEventListener('pointerdown', () => setSlot(0));
+    btnP2.addEventListener('pointerdown', () => setSlot(1));
+
+    function updateStickFromPoint(clientX, clientY) {
+      const rect = zone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.42;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      ctrl.mx = Number((dx / maxR).toFixed(3));
+      ctrl.my = Number((dy / maxR).toFixed(3));
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    function resetStick() {
+      ctrl.mx = 0;
+      ctrl.my = 0;
+      ctrl.touchId = null;
+      knob.style.transform = 'translate(0px, 0px)';
+    }
+
+    zone.addEventListener('pointerdown', (e) => {
+      ctrl.touchId = e.pointerId;
+      zone.setPointerCapture(e.pointerId);
+      updateStickFromPoint(e.clientX, e.clientY);
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (ctrl.touchId === e.pointerId) updateStickFromPoint(e.clientX, e.clientY);
+    });
+    zone.addEventListener('pointerup', (e) => {
+      if (ctrl.touchId === e.pointerId) resetStick();
+    });
+    zone.addEventListener('pointercancel', resetStick);
+
+    function bindHold(el, key) {
+      el.addEventListener('pointerdown', (e) => {
+        el.setPointerCapture(e.pointerId);
+        ctrl[key] = true;
+        el.classList.add('pressed');
+        if (navigator.vibrate) navigator.vibrate(14);
+      });
+      const release = () => {
+        ctrl[key] = false;
+        el.classList.remove('pressed');
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    }
+    bindHold(btnPrimary, 'primary');
+    bindHold(btnSpecial, 'special');
+
+    // Also forward physical ROG Ally / Bluetooth controller connected to this device!
+    let inflight = false;
+    let lastSentKey = '';
+    let lastSentTs = 0;
+
+    async function sendState() {
+      let mx = ctrl.mx;
+      let my = ctrl.my;
+      let primary = ctrl.primary;
+      let special = ctrl.special;
+
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+      if (pads.length > 0) {
+        const gp = pads[0];
+        if (Math.abs(gp.axes[0]) > 0.18) mx = Number(gp.axes[0].toFixed(3));
+        if (Math.abs(gp.axes[1]) > 0.18) my = Number(gp.axes[1].toFixed(3));
+        if (gp.buttons[0]?.pressed || gp.buttons[7]?.pressed) primary = true;
+        if (gp.buttons[1]?.pressed || gp.buttons[4]?.pressed) special = true;
+      }
+
+      const payload = { slot: ctrl.slot, mx, my, primary, special };
+      const key = `${payload.slot}:${mx}:${my}:${primary ? 1 : 0}:${special ? 1 : 0}`;
+      const now = performance.now();
+
+      // Send at up to 40Hz when active, or heartbeat every 450ms
+      if (inflight || (key === lastSentKey && now - lastSentTs < 450)) return;
+      inflight = true;
+      lastSentKey = key;
+      lastSentTs = now;
+      try {
+        const res = await fetch('/api/controller/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        statusEl.textContent = res.ok ? `Synced P${ctrl.slot + 1}` : 'Retry...';
+        statusEl.style.color = res.ok ? '#10b981' : '#f59e0b';
+      } catch {
+        statusEl.textContent = 'Reconnecting...';
+        statusEl.style.color = '#ef4444';
+      } finally {
+        inflight = false;
+      }
+    }
+
+    setInterval(sendState, 25);
+  </script>
+</body>
+</html>

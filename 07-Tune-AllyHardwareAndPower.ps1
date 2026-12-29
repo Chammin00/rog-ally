@@ -28,7 +28,7 @@
 param(
     [string]$ConfigPath,
 
-    [ValidateSet('Default', 'BatterySaver', 'DockedMax')]
+    [ValidateSet('Default', 'BatterySaver', 'DockedMax', 'StreamingUltra')]
     [string]$Preset = 'Default',
 
     [switch]$SkipGHelper,
@@ -536,6 +536,16 @@ $summary = [PSCustomObject]@{
     GHelperUpdated   = if ($null -ne $ghelperResult) { $ghelperResult.Applied } else { $false }
     VramCurrentGb    = $vramAudit.AllocatedGb
     VramTargetGb     = $vramAudit.RecommendedGb
+}
+
+try {
+    $presetStateDir = 'C:\Tools'
+    if (-not (Test-Path -Path $presetStateDir)) {
+        New-Item -Path $presetStateDir -ItemType Directory -Force | Out-Null
+    }
+    Set-Content -Path (Join-Path $presetStateDir 'ally-active-preset.txt') -Value $Preset -Encoding utf8
+} catch {
+    # non-fatal state write
 }
 
 Write-Host ''

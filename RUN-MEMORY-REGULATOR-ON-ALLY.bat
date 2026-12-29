@@ -1,0 +1,6 @@
+@echo off
+title Phase 12 - ROG Ally Memory Regulator (Auto Standby & RAM Reclaim)
+echo Copying Phase 12 script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp012-Regulate-AllyMemory.ps1" "%TEMP%\12-Regulate-AllyMemory.ps1" >nul
+echo Requesting Administrator privileges for Phase 12 ROG Ally Memory Regulator...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\12-Regulate-AllyMemory.ps1\"'"

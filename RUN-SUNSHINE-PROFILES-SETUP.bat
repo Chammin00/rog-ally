@@ -1,0 +1,6 @@
+@echo off
+title Phase 10 - Sunshine Smart Profiles, Host Tweaks & Port 3090 Firewall
+echo Copying setup script to local C: temp (so Admin UAC can always read it)...
+copy /Y "%~dp010-Configure-SunshineProfilesAndPlaynite.ps1" "%TEMP%\10-Configure-SunshineProfilesAndPlaynite.ps1" >nul
+echo Requesting Administrator privileges for Sunshine Smart Profiles + Port 3090 Firewall...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -File \"%TEMP%\10-Configure-SunshineProfilesAndPlaynite.ps1\" -DisableHostGameMode'"

@@ -115,6 +115,25 @@
           "turbo":    { "splWatts": 30, "spptWatts": 38, "fpptWatts": 43, "cpuBoost": 4 }
         }
       }
+    },
+    "StreamingUltra": {
+      "description": "RTX 4080 Moonlight streaming: 8W/10W/12W ultra-low TDP with 900p @ 120Hz VRR kept smooth and RGB off (3.5h+ battery).",
+      "overrides": {
+        "display": {
+          "width": 1600,
+          "height": 900,
+          "refreshRateHz": 120
+        },
+        "rgb": {
+          "awake": 0,
+          "brightness": 0
+        },
+        "ghelperProfiles": {
+          "silent":   { "splWatts": 8,  "spptWatts": 9,  "fpptWatts": 11 },
+          "balanced": { "splWatts": 10, "spptWatts": 11, "fpptWatts": 13 },
+          "turbo":    { "splWatts": 12, "spptWatts": 14, "fpptWatts": 16 }
+        }
+      }
     }
   }
 }

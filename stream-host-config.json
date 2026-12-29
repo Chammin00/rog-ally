@@ -1,0 +1,12 @@
+{
+  "hostName": "CHAMPC",
+  "adapterName": "Wi-Fi",
+  "macAddress": "C4-3D-1A-3E-14-35",
+  "lanIp": "192.168.1.67",
+  "tailscaleIp": "100.82.93.43",
+  "sunshinePort": 47989,
+  "duoStreamPort": 38000,
+  "commandCenterPort": 3090,
+  "defaultApp": "Playnite Fullscreen",
+  "wolWaitSeconds": 25
+}

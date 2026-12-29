@@ -86,8 +86,19 @@ function Ensure-LocalGroupMember {
         [string]$GroupName,
 
         [Parameter(Mandatory)]
-        [string]$UserName
+        [string]$UserName,
+
+        [switch]$Optional
     )
+
+    $groupObj = Get-LocalGroup -Name $GroupName -ErrorAction SilentlyContinue
+    if ($null -eq $groupObj) {
+        if ($Optional) {
+            Write-Host ("[*] Group '{0}' is not present on this Windows edition (normal on Windows Home; DuoStream handles sessions directly)." -f $GroupName) -ForegroundColor Gray
+            return
+        }
+        throw ("Required local group '{0}' was not found." -f $GroupName)
+    }
 
     $alreadyMember = $false
     try {
@@ -175,7 +186,7 @@ $Accounts = @(
     [PSCustomObject]@{
         UserName    = 'Cham'
         FullName    = 'Cham'
-        Description = 'DuoStream / Moonlight gaming session (Shared Ally, Z Fold 3, Z Fold 6)'
+        Description = 'DuoStream session (Ally, Z Fold 3, Z Fold 6)'
         DuoInstance = 'Duo-Cham'
         BasePort    = 38200
         Devices     = 'ROG Ally, Z Fold 3, Z Fold 6'
@@ -256,7 +267,7 @@ foreach ($acct in $Accounts) {
     }
 
     Ensure-LocalGroupMember -GroupName 'Users' -UserName $acct.UserName
-    Ensure-LocalGroupMember -GroupName 'Remote Desktop Users' -UserName $acct.UserName
+    Ensure-LocalGroupMember -GroupName 'Remote Desktop Users' -UserName $acct.UserName -Optional
 
     $results += [PSCustomObject]@{
         Account     = $acct.UserName
